@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Website Page: Visitor Registration -->
+        <record id="website_page_visitor_registration" model="website.page">
+            <field name="name">Visitor Registration</field>
+            <field name="url">/visitor-registration</field>
+            <field name="view_id" ref="front_office_management.template_visitor_registration"/>
+        </record>
+
+        <!-- Website Page: Thank You -->
+        <record id="website_page_visitor_registration_thanks" model="website.page">
+            <field name="name">Visitor Registration Thanks</field>
+            <field name="url">/visitor-registration/thanks</field>
+            <field name="view_id" ref="front_office_management.template_visitor_registration_thank"/>
+        </record>
+
+        <!-- Website Menu (Navbar Item) -->
+        <record id="website_menu_visitor_registration" model="website.menu">
+            <field name="name">Visitor Registration</field>
+            <field name="url">/visitor-registration</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">50</field>
+        </record>
+        
+    </data>
+</odoo>
+

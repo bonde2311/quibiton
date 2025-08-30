@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action & Menus -->
+    <record id="action_visitor_registration" model="ir.actions.act_window">
+        <field name="name">Visitor Registration Request</field>
+        <field name="res_model">visitor.registration</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">
+            {"search_default_state": "draft", "search_default_today": 1, "default_order": "create_date desc"}
+        </field>
+    </record>
+
+    <!-- Put this under your fo.visit menu -->
+
+    <menuitem id="menu_visitor_registration_request"
+              name="Visitor Registrations Requests"
+              parent="front_office_menu"
+              sequence="10"/>
+
+    <menuitem id="menu_visitor_registration"
+              name="All Visitors Registrations Requests"
+              parent="menu_visitor_registration_request"
+              action="action_visitor_registration"
+              sequence="10"/>
+
+
+    <!-- Tree View -->
+    <record id="view_visitor_registration_tree" model="ir.ui.view">
+        <field name="name">visitor.registration.tree</field>
+        <field name="model">visitor.registration</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="visit_image"
+                       widget="image"
+                       options="{'size': [60,50]}"/>
+                <field name="visitor_name"/>
+                <field name="visit_date_reg"/>
+                <field name="visitor_type"/>
+                <field name="phone"/>
+                <!--                <field name="email"/>-->
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="reason_id"/>
+                <field name="state"/>
+
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_visitor_registration_form" model="ir.ui.view">
+        <field name="name">visitor.registration.form</field>
+        <field name="model">visitor.registration</field>
+        <field name="arch" type="xml">
+            <form string="Visitor Registration">
+                <header>
+                    <field name="is_assigned_to_me" invisible="1"/>
+
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
+                            class="btn btn-success"
+                            invisible="state != 'draft' or not is_assigned_to_me"
+                            confirm="Are you sure you want to Approve this Approval Request?"/>
+
+                    <button name="action_reject"
+                            type="object"
+                            string="Reject"
+                            class="btn btn-warning"
+                            invisible="state != 'draft' or not is_assigned_to_me"
+                            confirm="Are you sure you want to Reject this Approval Request?"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            class="btn btn-danger"
+                            invisible="state != 'draft' or not is_assigned_to_me"
+                            confirm="Are you sure you want to cancel this Approval Request?"/>
+
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,rejected,cancelled"/>
+                </header>
+                <sheet>
+                    <div style="text-align:center;">
+                        <h2 style="color:#6A94A5; font-weight:700; background-color:#F5F5F5; font-size: 20px; padding:4px; border-radius:5px;margin-bottom:30px; margin-top: 0px;">
+                            Visitor Registration Request
+                        </h2>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="visitor_name" readonly="1"/>
+                            <field name="visit_date_reg" string="Visit Date" readonly="1"/>
+                            <field name="visitor_type" readonly="1"/>
+                            <field name="phone" readonly="1"/>
+                            <field name="email" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="visit_image" widget="image"
+                                   class="oe_avatar" style="margin-right:50px" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <!-- Left column: Purpose of Visit -->
+                        <group string="Visit Details">
+                            <field name="employee_id" string="Meeting With Employee" readonly="1"/>
+                            <field name="department_id" string="Selected Department" readonly="1"/>
+                            <field name="reason_id" string="Purpose of Visit" readonly="1"/>
+                            <field name="company_info" string="Company Name" readonly="1"/>
+                            <field name="vehicle_type" string="Vehicle Type"/>
+                            <field name="vehicle_number" string="Vehicle Number"/>
+                        </group>
+
+                        <!-- Right column: Address -->
+                        <group string="Address">
+                            <field name="street" string="Street" placeholder="Street..." readonly="1"/>
+                            <field name="street2" string="Street 2" placeholder="Street 2..." readonly="1"/>
+                            <field name="city" string="City" placeholder="City" readonly="1"/>
+                            <field name="state_id" string="State"
+                                   placeholder="State"
+                                   options='{"no_open": True}'
+                                   readonly="1"/>
+                            <field name="zip" string="ZIP" placeholder="ZIP" readonly="1"/>
+                            <field name="country_id" string="Country"
+                                   placeholder="Country"
+                                   options='{"no_open": True, "no_create": True}'
+                                   readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Accompanying Visitors">
+                            <field name="guest_ids" widget="one2many_list" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="guest_name" string="Visitor Name"/>
+                                    <field name="guest_mobile_number" string="Visitor Mobile Number"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_visitor_registration_search" model="ir.ui.view">
+        <field name="name">visitor.registration.search</field>
+        <field name="model">visitor.registration</field>
+        <field name="arch" type="xml">
+            <search>
+
+
+                <!-- Today and Yesterday Filters -->
+                <field name="create_date" widget="daterange" string="Record Creation Date"/>
+
+                <!-- Today -->
+                <filter string="Today" name="today"
+                        domain="[('create_date', '&gt;=', 'today'), ('create_date', '&lt;', 'tomorrow')]"/>
+
+                <!-- Yesterday -->
+                <filter string="Yesterday" name="yesterday"
+                        domain="[('create_date', '&gt;=', 'yesterday'), ('create_date', '&lt;', 'today')]"/>
+
+                <!-- Draft State Filter -->
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+
+
+                <!--                &lt;!&ndash; This Week &ndash;&gt;-->
+                <!--                <filter string="This Week" name="this_week"-->
+                <!--                        domain="[('is_current_week', '=', True)]"/>-->
+
+                <!--                &lt;!&ndash; Last Week &ndash;&gt;-->
+                <!--                <filter string="Last Week" name="last_week"-->
+                <!--                        domain="[('is_last_week', '=', True)]"/>-->
+
+                <!--                &lt;!&ndash; This Month &ndash;&gt;-->
+                <!--                <filter string="This Month" name="this_month"-->
+                <!--                        domain="[('is_current_month', '=', True)]"/>-->
+
+                <!--                &lt;!&ndash; Last Month &ndash;&gt;-->
+                <!--                <filter string="Last Month" name="last_month"-->
+                <!--                        domain="[('is_last_month', '=', True)]"/>-->
+
+
+                <!-- Group By Status -->
+                <group expand="0" string="Group By">
+                    <filter name="group_by_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+</odoo>
