@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--    Form view for fo visit-->
+    <record id="fo_visit_view_form" model="ir.ui.view">
+        <field name="name">fo.visit.view.form</field>
+        <field name="model">fo.visit</field>
+        <field name="arch" type="xml">
+            <form string="Visits">
+                <header>
+                    <button name="action_check_in"
+                            string="Check In"
+                            type="object"
+                            invisible="state != 'draft'"
+                            class="oe_highlight"/>
+
+                    <button name="action_check_out"
+                            string="Check Out"
+                            type="object"
+                            invisible="state != 'check_in'"
+                            class="oe_highlight"
+                    />
+                    <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            invisible="state != 'draft' and state in ('prop_in','prop_out', 'cancel')"/>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,check_in,check_out,cancel"
+                    />
+                </header>
+
+                <sheet>
+
+                    <div style="text-align:center;">
+                        <h2 style="color:#6A94A5; font-weight:700; background-color:#F5F5F5; font-size: 20px; padding:4px; border-radius:5px;margin-bottom:30px; margin-top: 0px;">
+                            Today's Visit
+                        </h2>
+                    </div>
+
+                    <field name="visit_image" widget="image"
+                           class="oe_avatar" style="margin-right:50px"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="visit_date" string="Visit Date" readonly="1" invisible="1"/>
+                            <field name="visit_date_reg" string="Visit Date" readonly="1"/>
+                            <field name="visitor_id" options="{'no_create': True}" readonly="1"/>
+                            <field name="visitor_type" readonly="1"/>
+                            <field name="phone" readonly="1"/>
+                            <field name="email" readonly="1"/>
+                            <field name="cancel_reason"/>
+                        </group>
+                        <group string="Check In/Out Details">
+                            <field name="check_in_date"/>
+                            <field name="check_out_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <!-- Left column: Purpose of Visit -->
+                        <group string="Visit Details">
+                            <field name="employee_id" string="Meeting With Employee" readonly="1"/>
+                            <field name="department_id" string="Selected Department" readonly="1"/>
+                            <field name="reason_id" string="Purpose of Visit" readonly="1"/>
+                            <field name="company_info" string="Company Name" readonly="1"/>
+                            <field name="vehicle_type" string="Vehicle Type"/>
+                            <field name="vehicle_number" string="Vehicle Number"/>
+                        </group>
+
+                        <!-- Right column: Address -->
+                        <group string="Address">
+                            <field name="street" string="Street" placeholder="Street..." readonly="1"/>
+                            <field name="street2" string="Street 2" placeholder="Street 2..." readonly="1"/>
+                            <field name="city" string="City" placeholder="City" readonly="1"/>
+                            <field name="state_id" string="State"
+                                   placeholder="State"
+                                   options='{"no_open": True}'
+                                   readonly="1"/>
+                            <field name="zip" string="ZIP" placeholder="ZIP" readonly="1"/>
+                            <field name="country_id" string="Country"
+                                   placeholder="Country"
+                                   options='{"no_open": True, "no_create": True}'
+                                   readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Accompanying Visitors">
+                            <field name="guest_ids" widget="one2many_list" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="guest_name" string="Visitor Name"/>
+                                    <field name="guest_mobile_number" string="Visitor Mobile Number"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Personal Belongings">
+                            <field name="belonging_ids"
+                                   widget="one2many_list" nolabel="1">
+                                <tree decoration-success="permission == '0' or permission == '2'"
+                                      decoration-danger="permission == '1'"
+                                      string="Items" editable="bottom">
+                                    <field name="number"/>
+                                    <field name="property_name"/>
+                                    <field name="property_count"/>
+                                    <field name="permission"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"
+                           widget="mail_followers"
+                           groups="base.group_user"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!--Tree view of fo visit-->
+    <record id="fo_visit_view_tree" model="ir.ui.view">
+        <field name="name">fo.visit.view.tree</field>
+        <field name="model">fo.visit</field>
+        <field name="arch" type="xml">
+            <tree string="Visits"
+                  decoration-success="state == 'check_in'"
+                  decoration-muted="state == 'check_out'"
+                  decoration-warning="state == 'draft'"
+                  decoration-danger="state == 'cancel'" default_order="visit_date desc">
+
+                <field name="name"/>
+                <field name="visit_image"
+                       widget="image"
+                       options="{'size': [60,50]}"/>
+                <field name="visitor_id"/>
+                <field name="visitor_type"/>
+                <field name="visit_date_reg" string="Visit Date" readonly="1"/>
+                <field name="phone"/>
+                <!--                <field name="email"/>-->
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="reason_id"/>
+                <field name="state"/>
+
+
+            </tree>
+        </field>
+    </record>
+
+    <!--    Action of fo visit-->
+    <record id="fo_visit_action" model="ir.actions.act_window">
+        <field name="name">Visits</field>
+        <field name="res_model">fo.visit</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_today': 1, 'search_default_group_by_state': 1,'default_order':
+            'visit_date desc'}
+        </field>
+
+
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Create Visits.</p>
+            <p>
+                The check in time will be automatically filled when the
+                visitor check in to the office.
+            </p>
+            <p>
+                The check out time automatically filled when the visitor
+                check out from office.
+            </p>
+        </field>
+    </record>
+
+
+    <!--    Action for today's visit-->
+    <record id="fo_visit_today_action" model="ir.actions.act_window">
+        <field name="name">Today's Visits</field>
+        <field name="res_model">fo.visit</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_today': 1, 'group_by': 'state', 'default_order': 'visit_date desc'}
+        </field>
+        <field name="domain">[('check_in_date', '&gt;=', context_today()), ('check_in_date', '&lt;', (context_today() +
+            relativedelta(days=1)))]
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="fo_belongings_form_view">
+        <field name="name">Belongings</field>
+        <field name="model">fo.belongings</field>
+        <field name="arch" type="xml">
+            <form string="Belongings">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="property_name"/>
+                        </group>
+                        <group>
+                            <field name="property_count"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!--     Search View with Grey Filter Bar-->
+    <record id="view_front_office_visit_search" model="ir.ui.view">
+        <field name="name">fo.visit.search</field>
+        <field name="model">fo.visit</field>
+        <field name="arch" type="xml">
+            <search>
+
+                <field name="visit_date" widget="daterange" string="Visit Customer Date"/>
+
+                <filter string="Visit Calender Range" name="visit_range" date="visit_date"/>
+
+
+                <!--Today and yesterday filter created using a record created date feild -->
+                <field name="create_date" widget="daterange" string="Record Creation Date"/>
+                <!-- Today -->
+                <filter string="Today" name="today"
+                        domain="[('create_date', '&gt;=', 'today'), ('create_date', '&lt;', 'tomorrow')]"/>
+
+                <filter string="Yesterday" name="yesterday"
+                        domain="[('create_date', '&gt;=', 'yesterday'), ('create_date', '&lt;', 'today')]"/>
+
+                <!--                <filter string="This Week" name="this_week"-->
+                <!--                        domain="[('create_date', '&gt;=', 'this_week'), ('create_date', '&lt;', 'next_week')]"/>-->
+
+                <!--                <filter string="Last Week" name="last_week"-->
+                <!--                        domain="[('create_date', '&gt;=', 'last_week'), ('create_date', '&lt;', 'this_week')]"/>-->
+
+                <!--                <filter string="This Month" name="this_month"-->
+                <!--                        domain="[('create_date', '&gt;=', 'this_month'), ('create_date', '&lt;', 'next_month')]"/>-->
+
+                <!--                <filter string="Last Month" name="last_month"-->
+                <!--                        domain="[('create_date', '&gt;=', 'last_month'), ('create_date', '&lt;', 'this_month')]"/>-->
+
+
+                <!--            This Week    This Filter created using compute function is_current_week-->
+
+                <!--                &lt;!&ndash; Filters for current and last weeks/months &ndash;&gt;-->
+                <!--                <filter string="Today" name="today" domain="[('is_today', '=', True)]"/>-->
+                <!--                <filter string="Yesterday" name="yesterday" domain="[('is_yesterday', '=', True)]"/>-->
+                <filter string="This Week" name="this_week" domain="[('is_current_week', '=', True)]"/>
+                <filter string="Last Week" name="last_week" domain="[('is_last_week', '=', True)]"/>
+                <filter string="This Month" name="this_month" domain="[('is_current_month', '=', True)]"/>
+                <filter string="Last Month" name="last_month" domain="[('is_last_month', '=', True)]"/>
+
+
+                <!-- Filters by any month and year -->
+                <field name="visit_month" string="Visit Month"/>
+                <field name="visit_year" string="Visit Year"/>
+
+                <!-- Group by Visit State -->
+                <group expand="0" string="Group By">
+                    <filter name="group_by_state" string="Visit Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!--     Action-->
+    <record id="action_fo_visit_custom_tree" model="ir.actions.act_window">
+        <field name="name">Visitor Records</field>
+        <field name="res_model">fo.visit</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="fo_visit_view_tree"/>
+        <field name="search_view_id" ref="view_front_office_visit_search"/>
+        <field name="context">{'search_default_today': 1, 'group_by': 'state'}</field>
+    </record>
+
+</odoo>
